@@ -1,0 +1,12 @@
+global:
+  max:
+    ue: 64
+udr:
+  sbi:
+    server:
+    - address: 172.30.10.17
+      port: 7777
+    client:
+      nrf:
+      - uri: http://172.30.10.10:7777
+db_uri: mongodb://172.30.10.5/open5gs

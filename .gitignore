@@ -1,0 +1,49 @@
+# Terraform state, providers and local overrides (lockfiles remain tracked)
+**/.terraform/
+*.tfstate*
+**/*.tfstate*
+*.tfvars
+**/*.tfvars
+!.terraform.lock.hcl
+!**/.terraform.lock.hcl
+
+# Python and runtime data
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+runtime/
+**/runtime/
+*.pyc
+
+# Captures, logs and MongoDB backups
+captures/
+**/captures/
+*.pcap
+**/*.pcap
+*.log
+**/*.log
+logs/
+**/logs/
+*.bson
+*.bson.gz
+*.archive
+*.dump
+*.dump.gz
+
+# Credentials and local metadata
+token
+**/token
+*.token
+.env
+.env.*
+*.env
+*.pem
+*.p12
+*.pfx
+*.key
+*.priv
+id_rsa
+id_ed25519
+*:Zone.Identifier
+*.tfplan

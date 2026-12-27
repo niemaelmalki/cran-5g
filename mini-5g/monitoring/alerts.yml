@@ -1,0 +1,17 @@
+groups:
+- name: mini5g
+  rules:
+  - alert: TargetUnavailable
+    expr: up == 0
+    for: 30s
+    labels:
+      severity: warning
+    annotations:
+      summary: 'Cible indisponible : {{ $labels.job }}'
+  - alert: ObserverStale
+    expr: mini5g_observer_age_seconds > 30 or absent(mini5g_observer_age_seconds)
+    for: 30s
+    labels:
+      severity: warning
+    annotations:
+      summary: Collecteur non actualise

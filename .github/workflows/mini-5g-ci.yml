@@ -1,0 +1,55 @@
+name: mini5g-ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      integration:
+        type: boolean
+        default: false
+        description: Run isolated 5G integration on compatible Linux runner
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install PyYAML==6.0.2
+      - run: pip install -r mini-5g/fiveg/docker/dashboard/requirements.txt httpx==0.28.1
+      - run: python mini-5g/tests/api_test.py
+      - run: python mini-5g/tests/static_check.py
+      - run: node --check mini-5g/fiveg/subscribers/seed.js
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - run: terraform -chdir=mini-5g/fiveg/terraform fmt -check -recursive
+      - run: terraform -chdir=mini-5g/fiveg/terraform init -backend=false && terraform -chdir=mini-5g/fiveg/terraform validate
+      - run: |
+          docker run --rm -v "$PWD/mini-5g/monitoring:/etc/prometheus:ro" --entrypoint /bin/promtool prom/prometheus:v2.53.0 check config /etc/prometheus/prometheus.yml
+      - run: |
+          for image in core ran webui dn dashboard; do
+            docker build -t "mini5g-$image:ci" "mini-5g/fiveg/docker/$image"
+          done
+      - run: |
+          docker run --rm --entrypoint /opt/open5gs/bin/open5gs-amfd mini5g-core:ci -v
+          docker run --rm --entrypoint /opt/ueransim/nr-ue mini5g-ran:ci --version
+      # Reject obvious private-key files; laboratory USIM credentials are deliberately public fixtures.
+      - run: |
+          if git ls-files | grep -E '\.(pem|p12|key)$|\.tfstate|(^|/)\.env$'; then exit 1; fi
+  integration:
+    if: github.event_name == 'workflow_dispatch' && inputs.integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - run: sudo modprobe sctp && sudo modprobe tun
+      - run: bash mini-5g/fiveg/scripts/preflight.sh
+      - run: terraform -chdir=mini-5g/fiveg/terraform init && terraform -chdir=mini-5g/fiveg/terraform apply -auto-approve -parallelism=2
+      - run: bash mini-5g/fiveg/scripts/wait-ready.sh ue && bash mini-5g/fiveg/scripts/data-test.sh 1 all
+      - if: always()
+        run: terraform -chdir=mini-5g/fiveg/terraform destroy -auto-approve

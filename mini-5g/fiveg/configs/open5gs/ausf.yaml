@@ -1,0 +1,11 @@
+global:
+  max:
+    ue: 64
+ausf:
+  sbi:
+    server:
+    - address: 172.30.10.15
+      port: 7777
+    client:
+      nrf:
+      - uri: http://172.30.10.10:7777

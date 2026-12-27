@@ -1,0 +1,19 @@
+global:
+  max:
+    ue: 64
+upf:
+  pfcp:
+    server:
+    - address: 172.30.10.14
+  gtpu:
+    server:
+    - address: 172.30.10.14
+  session:
+  - subnet: 10.45.0.0/16
+    gateway: 10.45.0.1
+    dnn: internet
+    dev: ogstun
+  metrics:
+    server:
+    - address: 172.30.10.14
+      port: 9090

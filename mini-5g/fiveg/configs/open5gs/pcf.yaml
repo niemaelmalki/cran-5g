@@ -1,0 +1,16 @@
+global:
+  max:
+    ue: 64
+pcf:
+  sbi:
+    server:
+    - address: 172.30.10.18
+      port: 7777
+    client:
+      nrf:
+      - uri: http://172.30.10.10:7777
+  metrics:
+    server:
+    - address: 172.30.10.18
+      port: 9090
+db_uri: mongodb://172.30.10.5/open5gs

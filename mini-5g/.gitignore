@@ -1,0 +1,15 @@
+**/.terraform/
+**/*.tfstate*
+**/*.tfvars
+!**/*.tfvars.example
+**/crash.log
+runtime/
+captures/*.pcap
+__pycache__/
+*.tfplan
+*:Zone.Identifier
+*.pyc
+
+.venv/
+captures/
+!captures/.gitkeep
