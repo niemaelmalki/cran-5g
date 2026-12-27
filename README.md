@@ -226,7 +226,3 @@ La seconde commande arrête tous les conteneurs `mini5g-*` actuellement en march
 - **Relais sans message :** vérifie que `cran-cu` émet de nouvelles lignes contenant `[CU] Reçu :`, UE1 est inscrit avec `uesimtun0`, le récepteur écoute sur `172.30.12.10:8090` dans `mini5g-dn` et le trafic suit la route TUN. Le port 8090 n’est pas publié sur l’hôte.
 - **Observer vide/périmé :** lance l’observer hôte, vérifie le daemon Docker et `/api/state`; un environnement arrêté peut naturellement n’avoir aucun conteneur en cours.
 - **Plan Terraform inattendu :** n’applique rien ; confirme la racine `-chdir`, la variable (`ru_count` ou `ue_count`) et le propriétaire du state avant de continuer.
-
-## Publication
-
-La copie C-RAN utilisée ici est le commit local choisi `50f0136`, dont les fichiers applicatifs communs correspondent à la branche GitHub actuelle, mais dont les métadonnées et le README diffèrent. Le lien du projet C-RAN d’origine est indiqué plus haut. Le sujet PDF du TP et son résumé dérivé ont été exclus faute d’autorisation de republication. Ce projet est publié sous licence MIT ; les composants tiers téléchargés ou construits depuis leurs dépôts amont restent soumis à leurs propres licences.
