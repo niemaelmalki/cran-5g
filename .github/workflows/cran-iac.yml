@@ -1,11 +1,11 @@
 name: terraform-ci
 on: [push, pull_request]
 jobs:
- validate:
- runs-on: ubuntu-latest
- steps:
- - uses: actions/checkout@v4
- - uses: hashicorp/setup-terraform@v3
- - run: terraform -chdir=cran-iac fmt -check -recursive
- - run: terraform -chdir=cran-iac init -backend=false
- - run: terraform -chdir=cran-iac validate
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=cran-iac fmt -check -recursive
+      - run: terraform -chdir=cran-iac init -backend=false
+      - run: terraform -chdir=cran-iac validate

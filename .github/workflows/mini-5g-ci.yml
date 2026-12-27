@@ -34,7 +34,7 @@ jobs:
           done
       - run: |
           docker run --rm --entrypoint /opt/open5gs/bin/open5gs-amfd mini5g-core:ci -v
-          docker run --rm --entrypoint /opt/ueransim/nr-ue mini5g-ran:ci --version
+          docker run --rm --entrypoint /opt/ueransim/nr-ue mini5g-ran:ci --version 2>&1 | grep -F v3.2.8
       # Reject obvious private-key files; laboratory USIM credentials are deliberately public fixtures.
       - run: |
           if git ls-files | grep -E '\.(pem|p12|key)$|\.tfstate|(^|/)\.env$'; then exit 1; fi
