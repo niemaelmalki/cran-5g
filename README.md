@@ -1,6 +1,16 @@
-# Laboratoire `cran-5g` — C-RAN pédagogique et 5G Standalone
-
-Ce dépôt rassemble deux démonstrations indépendantes : le C-RAN RU–DU–CU historique ([dépôt `cran-iac`](https://github.com/niemaelmalki/cran-iac)) et son extension 5G Standalone Open5GS/UERANSIM. Ils partagent seulement un mécanisme d’observation des conteneurs. Un relais applicatif facultatif transporte des journaux CU en HTTP à travers une session UE ; ce relais n’est pas une interface 5G.
+# C-RAN avec Infrastructure as Code, et son extension 5G Standalone
+ 
+[![terraform-ci](https://github.com/niemaelmalki/cran-5g/actions/workflows/cran-iac.yml/badge.svg)](https://github.com/niemaelmalki/cran-5g/actions/workflows/cran-iac.yml)
+[![mini5g-ci](https://github.com/niemaelmalki/cran-5g/actions/workflows/mini-5g-ci.yml/badge.svg)](https://github.com/niemaelmalki/cran-5g/actions/workflows/mini-5g-ci.yml)
+ 
+Le projet principal est un **C-RAN pédagogique** (RU, DU, CU) provisionné avec Terraform et Docker. Il est complété par une **extension 5G Standalone** (Open5GS et UERANSIM), déployée séparément.
+ 
+## Organisation
+ 
+| Partie | Racine Terraform | Contenu |
+|---|---|---|
+| **Projet principal** : C-RAN | `cran-iac/` | RU, DU et CU en Python (HTTP), Prometheus, cAdvisor, Grafana. |
+| **Extension** : 5G Standalone | `mini-5g/fiveg/terraform/` | Cœur Open5GS, MongoDB, gNB et 1 à 5 UE UERANSIM (3 par défaut), réseau de données N6, supervision et das
 
 > **Limites importantes :** aucune radio réelle n’est utilisée. Les RU/DU/CU Python échangent des messages HTTP et n’implémentent pas F1, NGAP ou GTP-U. UERANSIM fournit une simulation logicielle, pas de KPI radio mesurés (RSRP, SINR, BLER). Les débits mesurés dans les conteneurs ne sont pas des KPI radio.
 
@@ -34,10 +44,6 @@ flowchart LR
 Les pointillés vers l’observer représentent uniquement de la **supervision** : il découvre les conteneurs `cran-*` et `mini5g-*`, puis transmet leur état au dashboard. Il ne connecte pas les réseaux des deux laboratoires. Le relais optionnel lit les journaux de `cran-cu`, puis envoie leurs lignes avec `curl` à travers `uesimtun0` et le gNB/UPF vers un récepteur HTTP dans le DN. C’est du trafic applicatif de démonstration — **ni F1, ni N2, ni N3, ni une interface radio**.
 
 La source Mini-5G contenait également `cran-simulation/`, une seconde racine Terraform C-RAN réutilisant les noms `cran-*` et les réseaux `cran-fronthaul`/`cran-midhaul`. Tu as autorisé son retrait de cette copie publique pour éviter ce doublon ; le répertoire est donc volontairement absent. Pour le C-RAN de ce dépôt, la racine unique est `cran-iac/`.
-
-### Coexistence avec un ancien déploiement
-
-Les conteneurs C-RAN utilisent les noms `cran-cu`, `cran-du`, `cran-ru-N`, `cran-cadvisor`, `cran-prometheus` et `cran-grafana`. Ses réseaux sont `cran-fronthaul` (`172.20.0.0/24`), `cran-midhaul` (`172.21.0.0/24`) et `cran-monitoring` (`172.22.0.0/24`). Mini-5G utilise le préfixe `mini5g-` et les réseaux `mini5g-core` (`172.30.10.0/24`), `mini5g-ran` (`172.30.11.0/24`), `mini5g-n6` (`172.30.12.0/24`) et `mini5g-monitor` (`172.30.13.0/24`). Les plages ne se chevauchent pas entre ces fichiers, mais un ancien déploiement portant les mêmes noms Docker/réseaux ou utilisant les mêmes ports hôte peut bloquer la création. Les states Terraform ne détectent pas la propriété de ressources créées par un autre state : vérifie `docker ps -a`, `docker network ls` et le plan avant tout `apply`.
 
 ## Prérequis et versions
 
