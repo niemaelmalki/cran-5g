@@ -18,7 +18,7 @@ function render(){
     const nf=elem('div','nf');for(const n of ['amf','smf','upf','ausf','udm','udr','nrf','pcf','nssf','scp','bsf'])nf.append(node('mini5g-'+n,n.toUpperCase()));
     $('topology').append(group(...(ue.length?ue.map(n=>node(n.name,'UE '+n.name.slice(-1))):[elem('small','','Aucun UE observé')])),edge('RLS / UDP',delta),group(node('mini5g-gnb','gNodeB')),edge('N2 / N3',delta),group(elem('small','','5G Core · N4 PFCP · SBI'),nf),edge('N6',delta),group(node('mini5g-dn','Data Network')));
     const supervision=data.nodes.filter(n=>/^mini5g-(cadvisor|prometheus|grafana|dashboard)$/.test(n.name));if(supervision.length)$('topology').append(group(elem('small','','Supervision Mini-5G · hors chemin de données'),...supervision.map(n=>node(n.name,n.name.slice(7)))));
-    $('legend').textContent='Les animations illustrent la hausse du volume d''octets mesurée sur l''interface TUN, sans analyse paquet par paquet. Le vert signale uniquement qu''un processus est actif.';
+    $('legend').textContent='Animations : hausse d’octets mesurée sur une interface TUN (flux illustré, non analyse paquet par paquet). Vert : processus actif uniquement.';
   }else{
     $('top-title').textContent='C-RAN · messages HTTP pédagogiques';
     let ru=data.nodes.filter(n=>/^cran-ru-/.test(n.name));$('topology').append(group(...(ru.length?ru.map(n=>node(n.name,n.name.slice(5))):[elem('small','','Aucune RU observée')])),edge('HTTP · RU → DU'),group(node('cran-du','DU')),edge('HTTP · DU → CU'),group(node('cran-cu','CU')));
